@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUBG Anti-Cheat ML — Telemetry &amp; Anomaly Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================
+         HEADER: Minimal Shield/Reticle + 4-Tab Switcher + SFX + Live Status
+         ================================================================= -->
+    <header class="topbar" role="banner">
+      <div class="brand-cluster">
+        <div class="brand-text">
+          <span class="brand-wordmark">PUBG Anti-Cheat ML</span>
+          <span class="brand-meta-pill">4.41M Matches · 8 Models</span>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" id="primary-tabs" role="tablist" aria-label="Console Views">
+        <span class="tab-slide-pill" id="tab-slide-pill" aria-hidden="true"></span>
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-scanner" id="btn-tab-scanner" data-tab="scanner">Live Scanner</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-arena" id="btn-tab-arena" data-tab="arena">Model Arena</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-threshold" id="btn-tab-threshold" data-tab="threshold">Threshold Lab</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-challenge" id="btn-tab-challenge" data-tab="challenge">Beat the Model</button>
+      </nav>
+
+      <div class="topbar-status">
+        <div class="api-status-pill" title="Connected to local FastAPI inference server">
+          <span class="live-tag">LIVE API</span>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span class="status-winner" id="header-winner">DecisionTree (Entropy)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         WORKSPACE
+         ================================================================= -->
+    <main class="workspace">
+      <!-- ===============================================================
+           TAB 1: LIVE SCANNER (~58% Telemetry Canvas | ~42% Input Controls)
+           =============================================================== -->
+      <section class="tab-panel active" id="tab-scanner" role="tabpanel" aria-labelledby="btn-tab-scanner">
+        <div class="scanner-grid">
+          <!-- LEFT COLUMN (~58%): 100% Live Interactive Visuals -->
+          <div class="telemetry-canvas" id="telemetry-canvas" data-risk="idle">
+            <!-- CARD A: Verdict & Animated Risk Gauge -->
+            <article class="surface-card verdict-card risk-idle" id="verdict-card" aria-live="polite">
+              <div class="gauge-wrap">
+                <svg class="risk-gauge-svg" viewBox="0 0 240 136" role="img" aria-label="Anomaly Risk Score Gauge">
+                  <defs>
+                    <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="3.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <!-- Background semi-circle arc (r=92, center=120,116) -->
+                  <path
+                    class="gauge-track"
+                    d="M 28 116 A 92 92 0 0 1 212 116"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.07)"
+                    stroke-width="11"
+                    stroke-linecap="round"
+                  />
+                  <!-- Active animated progress arc (circumference of semicircle = pi * 92 = 289.027) -->
+                  <path
+                    id="gauge-arc-fill"
+                    class="gauge-fill"
+                    d="M 28 116 A 92 92 0 0 1 212 116"
+                    fill="none"
+                    stroke="#38BDF8"
+                    stroke-width="11"
+                    stroke-linecap="round"
+                    stroke-dasharray="289.03"
+                    stroke-dashoffset="289.03"
+                    filter="url(#gaugeGlow)"
+                  />
+                  <!-- Threshold marker tick dynamically positioned via JS -->
+                  <g id="gauge-threshold-marker" class="gauge-cutoff-group">
+                    <line id="gauge-cutoff-tick" x1="120" y1="15" x2="120" y2="33" stroke="#FAFAFA" stroke-width="2" stroke-linecap="round" />
+                    <text id="gauge-cutoff-lbl" x="120" y="10" text-anchor="middle" class="gauge-cutoff-text">0.50</text>
+                  </g>
+                  <!-- Scale end captions -->
+                  <text x="20" y="132" text-anchor="start" class="gauge-scale-lbl">0%</text>
+                  <text x="220" y="132" text-anchor="end" class="gauge-scale-lbl">100%</text>
+                </svg>
+                <div class="gauge-readout">
+                  <div class="prob-odometer" id="prob-odometer">0.00%</div>
+                  <div class="gauge-sub">ANOMALY RISK</div>
+                </div>
+              </div>
+
+              <div class="verdict-details">
+                <div class="verdict-top-row">
+                  <span class="verdict-badge idle" id="verdict-badge">READY TO SCAN</span>
+                  <span class="mode-chip" id="active-mode-chip">Full Model · 0.50</span>
+                </div>
+                <p class="verdict-subtext">Rule-based anomaly flag · queues human review, never auto-bans.</p>
+
+                <div class="ratio-grid">
+                  <div class="ratio-chip">
+                    <span class="ratio-lbl">HS Rate</span>
+                    <strong class="ratio-val" id="calc-hs-rate">33.3%</strong>
+                  </div>
+                  <div class="ratio-chip">
+                    <span class="ratio-lbl">Walk Speed</span>
+                    <strong class="ratio-val" id="calc-walk-speed">1.70 m/s</strong>
+                  </div>
+                  <div class="ratio-chip">
+                    <span class="ratio-lbl">Kills / min</span>
+                    <strong class="ratio-val" id="calc-kpm">0.65</strong>
+                  </div>
+                  <div class="ratio-chip">
+                    <span class="ratio-lbl">Kills vs. Avg</span>
+                    <strong class="ratio-val" id="calc-kills-vs-avg">+17.1</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD B: 2-Column Live Visualization Row (Radar Chart + TreeSHAP) -->
+            <div class="viz-split-row">
+              <!-- Left: Live 6-Axis Radar / Spider Chart -->
+              <article class="surface-card viz-card">
+                <div class="card-header">
+                  <h2 class="card-title">Telemetry Profile</h2>
+                  <div class="inline-legend">
+                    <span class="legend-item"><i class="dot player-dot" id="radar-legend-dot"></i>Player</span>
+                    <span class="legend-item"><i class="dot avg-dot"></i>Match Avg</span>
+                  </div>
+                </div>
+                <div class="radar-stage">
+                  <div class="radar-sweep-overlay" id="scanner-radar-sweep" aria-hidden="true"></div>
+                  <svg id="radar-svg" class="radar-svg" viewBox="0 0 320 248" role="img" aria-label="Live 6-Axis Player Telemetry Radar Chart">
+                    <defs>
+                      <filter id="radarGlow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+                    <g id="radar-grid-layer"></g>
+                    <polygon id="radar-avg-poly" class="radar-avg-poly" points="" />
+                    <polygon id="radar-player-poly" class="radar-player-poly" points="" filter="url(#radarGlow)" />
+                    <g id="radar-dots-layer"></g>
+                    <g id="radar-labels-layer"></g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Right: Top 5 Model Drivers (TreeSHAP) -->
+              <article class="surface-card viz-card">
+                <div class="card-header">
+                  <h2 class="card-title">Top 5 Model Drivers</h2>
+                  <div class="inline-legend">
+                    <span class="legend-item risk">+ Risk</span>
+                    <span class="legend-item safe">− Safe</span>
+                  </div>
+                </div>
+                <div class="shap-list" id="shap-list" aria-live="polite">
+                  <div class="shap-empty">Run analysis to inspect TreeSHAP feature attribution.</div>
+                </div>
+              </article>
+            </div>
+
+            <!-- CARD C: Lightweight 15-Rule Physical Audit Strip -->
+            <article class="surface-card audit-card" id="audit-card">
+              <div class="audit-header">
+                <div class="audit-title-group">
+                  <h2 class="card-title">15-Rule Physical Audit</h2>
+                  <span class="audit-count-pill clear" id="audit-count-pill">0 / 15 Triggered</span>
+                </div>
+                <button type="button" class="btn-ghost-sm" id="btn-toggle-rules" aria-expanded="true" aria-controls="rules-grid">
+                  Hide rules
+                </button>
+              </div>
+              <div class="rules-grid" id="rules-grid" role="list" aria-label="15 Physical Anomaly Rules"></div>
+            </article>
+          </div>
+
+          <!-- RIGHT COLUMN (~42%): Player Telemetry Input & Controls -->
+          <aside class="surface-card controls-card" aria-label="Player Telemetry Input">
+            <div class="card-header controls-header">
+              <div>
+                <h1 class="card-title-lg">Player Telemetry Input</h1>
+                <p class="card-subtitle">Edit any stat to live-morph the radar profile, then score with ML.</p>
+              </div>
+              <span class="preset-indicator" id="preset-indicator">Clean Pro</span>
+            </div>
+
+            <!-- 4 One-Click Presets -->
+            <div class="preset-group" role="group" aria-label="Player Telemetry Presets">
+              <button type="button" class="preset-btn active" data-preset="clean_pro">Clean Pro</button>
+              <button type="button" class="preset-btn" data-preset="aimbot">Aimbot</button>
+              <button type="button" class="preset-btn" data-preset="teleport">Teleport</button>
+              <button type="button" class="preset-btn" data-preset="speedhack">Speedhack</button>
+            </div>
+
+            <form id="scanner-form" class="telemetry-form" novalidate>
+              <div class="input-grid">
+                <label class="stat-field">
+                  <span class="field-lbl">Kills</span>
+                  <input type="number" id="inp-kills" min="0" max="99" step="1" value="18" required />
+                </label>
+                <label class="stat-field" id="field-headshots">
+                  <span class="field-lbl">Headshot Kills</span>
+                  <input type="number" id="inp-headshotKills" min="0" max="99" step="1" value="6" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Damage Dealt</span>
+                  <input type="number" id="inp-damageDealt" min="0" max="15000" step="10" value="1900" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Longest Kill (m)</span>
+                  <input type="number" id="inp-longestKill" min="0" max="2000" step="1" value="250" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Walk Distance (m)</span>
+                  <input type="number" id="inp-walkDistance" min="0" max="30000" step="50" value="2800" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Ride Distance (m)</span>
+                  <input type="number" id="inp-rideDistance" min="0" max="60000" step="50" value="1200" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Weapons Acquired</span>
+                  <input type="number" id="inp-weaponsAcquired" min="0" max="200" step="1" value="6" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Match Duration (s)</span>
+                  <input type="number" id="inp-matchDuration" min="60" max="3600" step="10" value="1650" required />
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Heals / Boosts</span>
+                  <div class="dual-inputs">
+                    <input type="number" id="inp-heals" min="0" max="100" step="1" value="4" aria-label="Heals" title="Heals" required />
+                    <input type="number" id="inp-boosts" min="0" max="100" step="1" value="5" aria-label="Boosts" title="Boosts" required />
+                  </div>
+                </label>
+                <label class="stat-field">
+                  <span class="field-lbl">Match Type</span>
+                  <select id="inp-matchType" aria-label="Match Type">
+                    <option value="squad-fpp">squad-fpp</option>
+                    <option value="solo-fpp">solo-fpp</option>
+                    <option value="duo-fpp">duo-fpp</option>
+                    <option value="squad">squad</option>
+                    <option value="duo">duo</option>
+                    <option value="solo">solo</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Instant Client-Side Validation -->
+              <div class="validation-alert hidden" id="validation-alert" role="alert"></div>
+
+              <!-- Model Mode Segmented Toggle -->
+              <div class="field-group-label">Inference Pipeline</div>
+              <div class="model-toggle" id="model-mode-switch" role="group" aria-label="Inference Model Mode">
+                <span class="model-toggle-pill" id="model-mode-pill" aria-hidden="true"></span>
+                <button type="button" class="model-toggle-btn active" id="btn-model-full" data-behavioral="false">
+                  Full Model (Cutoff <span id="lbl-full-cutoff">0.50</span>)
+                </button>
+                <button type="button" class="model-toggle-btn" id="btn-model-behavioral" data-behavioral="true">
+                  Behavioral-Only (14 Non-Rule · <span id="lbl-behav-cutoff">0.94</span>)
+                </button>
+              </div>
+
+              <!-- Primary Analyze Button + Batch CSV Upload -->
+              <div class="cta-row">
+                <button type="submit" class="btn-primary" id="btn-analyze">
+                  <span class="btn-pulse-dot" aria-hidden="true"></span>
+                  <span id="btn-analyze-label">Analyze Player</span>
+                </button>
+                <button type="button" class="btn-secondary" id="btn-batch-csv" title="Upload a PUBG CSV (up to 5,000 rows)">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                    <path d="M8 2.5V10.5M8 2.5L5 5.5M8 2.5L11 5.5M2.5 11.5V12.5C2.5 13.05 2.95 13.5 3.5 13.5H12.5C13.05 13.5 13.5 13.05 13.5 12.5V11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span id="btn-csv-label">Batch CSV</span>
+                </button>
+                <input type="file" id="inp-csv-file" class="sr-only" accept=".csv,text/csv" aria-label="Upload Batch CSV" />
+              </div>
+            </form>
+
+            <!-- Inline Batch CSV Result / Validation Error Panel -->
+            <div class="csv-panel hidden" id="csv-panel" aria-live="polite">
+              <div class="csv-panel-head">
+                <div class="csv-summary-meta" id="csv-summary-text"></div>
+                <button type="button" class="btn-icon-close" id="btn-csv-clear" aria-label="Dismiss batch results">✕</button>
+              </div>
+              <div class="csv-error-msg hidden" id="csv-error-msg" role="alert"></div>
+              <div class="csv-table-wrap hidden" id="csv-table-wrap">
+                <table class="csv-mini-table" aria-label="Top Batch Risk Rows">
+                  <thead>
+                    <tr>
+                      <th>Player ID</th>
+                      <th>Risk</th>
+                      <th>Status</th>
+                      <th>K / HS</th>
+                      <th>Rules</th>
+                    </tr>
+                  </thead>
+                  <tbody id="csv-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 2: MODEL ARENA (8 Real Models from /api/overview)
+           =============================================================== -->
+      <section class="tab-panel" id="tab-arena" role="tabpanel" aria-labelledby="btn-tab-arena" hidden>
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Model Arena</h1>
+            <p class="section-sub">8 classifiers (6 studied + 2 bonus) benchmarked on 100,000 match-grouped reserved PUBG players via <code>/api/overview</code>.</p>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter Models">
+            <button type="button" class="filter-pill active" data-arena-filter="all">All (8)</button>
+            <button type="button" class="filter-pill" data-arena-filter="studied">Studied (6)</button>
+            <button type="button" class="filter-pill" data-arena-filter="bonus">Bonus (2)</button>
+          </div>
+        </div>
+
+        <div class="arena-callouts">
+          <article class="surface-card callout-card">
+            <div class="callout-top">
+              <span class="callout-eyebrow">Zero Match-ID Leakage</span>
+              <span class="callout-pill emerald" id="leakage-badge">0 Shared Matches</span>
+            </div>
+            <div class="callout-metric-row">
+              <strong class="callout-big" id="arena-winner-title">DecisionTree (Entropy)</strong>
+              <span class="callout-unit">Selected by 3-fold match-grouped CV</span>
+            </div>
+            <p class="callout-copy" id="arena-winner-note">
+              StratifiedGroupKFold split (400,000 train / 100,000 reserved test, 0 shared matchIds).
+            </p>
+            <div class="mini-stat-row">
+              <div class="mini-stat">
+                <span>RandomForest (Studied)</span>
+                <strong id="mini-stat-rf">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span>LightGBM (Bonus)</span>
+                <strong id="mini-stat-lgbm">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span>XGBoost (Bonus)</span>
+                <strong id="mini-stat-xgb">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card callout-card">
+            <div class="callout-top">
+              <span class="callout-eyebrow">14-Feature Behavioral Ablation</span>
+              <span class="callout-pill cyan">Anti-Leakage Audit</span>
+            </div>
+            <div class="callout-metric-row">
+              <strong class="callout-big cyan" id="ablation-auc-val">0.8784</strong>
+              <span class="callout-unit">ROC-AUC on <span id="ablation-feat-count">14</span> non-rule features</span>
+            </div>
+            <p class="callout-copy">
+              Strips all 24 rule-thresholded &amp; reconstructor columns (incl. <code>killPlaceToKills</code> &amp; <code>matchDuration</code>) to test indirect behavioral separability.
+            </p>
+            <div class="ablation-bars" id="ablation-bars"></div>
+          </article>
+        </div>
+
+        <div class="surface-card table-card">
+          <div class="table-scroll">
+            <table class="arena-table" aria-label="8 Models Benchmark Leaderboard">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Model</th>
+                  <th>Track</th>
+                  <th>F1 Score</th>
+                  <th>ROC-AUC</th>
+                  <th>PR-AUC</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>FP</th>
+                  <th>Train</th>
+                </tr>
+              </thead>
+              <tbody id="arena-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 3: THRESHOLD LAB (100K Reserved Test Set from /api/threshold)
+           =============================================================== -->
+      <section class="tab-panel" id="tab-threshold" role="tabpanel" aria-labelledby="btn-tab-threshold" hidden>
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Threshold Lab</h1>
+            <p class="section-sub">Live operating-point sweep on 100,000 held-out players via <code>/api/threshold</code>.</p>
+          </div>
+          <div class="thresh-jump-group">
+            <button type="button" class="jump-btn" id="btn-thresh-050">Default 0.50</button>
+            <button type="button" class="jump-btn active" id="btn-thresh-opt">OOF Optimal 0.50</button>
+          </div>
+        </div>
+
+        <div class="threshold-layout">
+          <article class="surface-card thresh-controls-card">
+            <div class="slider-header">
+              <div>
+                <div class="callout-eyebrow">Probability Cutoff</div>
+                <div class="thresh-readout" id="thresh-readout">0.50</div>
+              </div>
+              <span class="thresh-hint">Sweep 0.05 → 0.98</span>
+            </div>
+
+            <div class="slider-box">
+              <input type="range" id="threshold-slider" min="0.05" max="0.98" step="0.01" value="0.50" aria-label="Classification Probability Cutoff" />
+              <div class="slider-scale">
+                <span>0.05</span>
+                <span>0.50</span>
+                <span>0.98</span>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <span class="kpi-lbl">Precision</span>
+                <strong class="kpi-num emerald" id="kpi-precision">—</strong>
+                <div class="kpi-track"><div class="kpi-fill emerald" id="bar-kpi-precision"></div></div>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">Recall</span>
+                <strong class="kpi-num cyan" id="kpi-recall">—</strong>
+                <div class="kpi-track"><div class="kpi-fill cyan" id="bar-kpi-recall"></div></div>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">F1-Score</span>
+                <strong class="kpi-num blue" id="kpi-f1">—</strong>
+                <div class="kpi-track"><div class="kpi-fill blue" id="bar-kpi-f1"></div></div>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">False Alarms / <span id="kpi-fp-denom">99,703</span></span>
+                <strong class="kpi-num crimson" id="kpi-fp-count">—</strong>
+                <span class="kpi-sub" id="kpi-fpr">FPR: —</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card cm-card">
+            <div class="callout-top">
+              <span class="callout-eyebrow">2×2 Confusion Matrix</span>
+              <span class="callout-pill neutral">N = 100,000 Reserved Rows</span>
+            </div>
+            <div class="cm-grid">
+              <div class="cm-cell tp" id="cm-cell-tp">
+                <span class="cm-tag">True Positives (TP)</span>
+                <strong class="cm-num" id="cm-tp">—</strong>
+                <span class="cm-desc" id="cm-tp-sub">Rule anomalies caught</span>
+              </div>
+              <div class="cm-cell fp" id="cm-cell-fp">
+                <span class="cm-tag">False Positives (FP)</span>
+                <strong class="cm-num" id="cm-fp">—</strong>
+                <span class="cm-desc">Clean players queued</span>
+              </div>
+              <div class="cm-cell fn" id="cm-cell-fn">
+                <span class="cm-tag">False Negatives (FN)</span>
+                <strong class="cm-num" id="cm-fn">—</strong>
+                <span class="cm-desc">Missed rule anomalies</span>
+              </div>
+              <div class="cm-cell tn" id="cm-cell-tn">
+                <span class="cm-tag">True Negatives (TN)</span>
+                <strong class="cm-num" id="cm-tn">—</strong>
+                <span class="cm-desc">Clean players cleared</span>
+              </div>
+            </div>
+            <div class="calibration-note" id="calibration-note">
+              <strong>Calibration Note:</strong> Threshold sweep runs on the 100,000-row match-grouped reserved test set for the CV-selected winner, with OOF cutoff calibrated strictly on 3-fold training folds. Continuous boosted bonus ensembles (<code>LGBMClassifier</code>, <code>XGBClassifier</code>) and <code>RandomForestClassifier</code> also provide smooth probability rankings for graded triage queues.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 4: BEAT THE MODEL (Real Anonymized Mystery Player Challenge)
+           =============================================================== -->
+      <section class="tab-panel" id="tab-challenge" role="tabpanel" aria-labelledby="btn-tab-challenge" hidden>
+        <!-- Top Scoreboard Bar -->
+        <div class="surface-card challenge-scoreboard" aria-live="polite">
+          <div class="scoreboard-metrics">
+            <div class="score-block">
+              <span class="score-lbl">Your Score</span>
+              <div class="score-num-row">
+                <strong class="score-val emerald" id="score-user">0 / 0</strong>
+                <span class="score-pct" id="score-user-pct">—</span>
+              </div>
+            </div>
+            <div class="score-block">
+              <span class="score-lbl">ML Model Score</span>
+              <div class="score-num-row">
+                <strong class="score-val cyan" id="score-model">0 / 0</strong>
+                <span class="score-pct" id="score-model-pct">—</span>
+              </div>
+            </div>
+            <div class="score-block">
+              <span class="score-lbl">Rounds Played</span>
+              <div class="score-num-row">
+                <strong class="score-val" id="score-rounds">0</strong>
+              </div>
+            </div>
+            <div class="score-block">
+              <span class="score-lbl">Current Streak</span>
+              <div class="score-num-row">
+                <strong class="score-val amber" id="score-streak">0</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-mystery-next-top">
+            Next Mystery Player
+          </button>
+        </div>
+
+        <!-- 2-Column Linear Layout -->
+        <div class="challenge-grid">
+          <!-- LEFT COLUMN: Blind 6-Axis Radar + Readable Match Stat Tiles -->
+          <article class="surface-card challenge-telemetry-card">
+            <div class="card-header">
+              <div class="challenge-card-title-row">
+                <h1 class="card-title-lg">Mystery Player Telemetry</h1>
+                <span class="case-code-pill" id="mystery-case-code">CASE-0000</span>
+              </div>
+              <div class="inline-legend">
+                <span class="legend-item"><i class="dot player-dot" id="challenge-radar-legend-dot"></i>Player</span>
+                <span class="legend-item"><i class="dot avg-dot"></i>Match Avg</span>
+              </div>
+            </div>
+
+            <div class="radar-stage challenge-radar-stage">
+              <div class="radar-sweep-overlay" id="challenge-radar-sweep" aria-hidden="true"></div>
+              <svg id="challenge-radar-svg" class="radar-svg challenge-radar-svg" viewBox="0 0 320 248" role="img" aria-label="Mystery Player 6-Axis Telemetry Radar Chart">
+                <defs>
+                  <filter id="challengeRadarGlow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="challenge-radar-grid-layer"></g>
+                <polygon id="challenge-radar-avg-poly" class="radar-avg-poly" points="" />
+                <polygon id="challenge-radar-player-poly" class="radar-player-poly" points="" filter="url(#challengeRadarGlow)" />
+                <g id="challenge-radar-dots-layer"></g>
+                <g id="challenge-radar-labels-layer"></g>
+              </svg>
+            </div>
+
+            <div class="mystery-stats-grid" aria-label="Mystery Player Match Statistics">
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Kills</span>
+                <strong class="ratio-val" id="ms-kills">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Headshots</span>
+                <strong class="ratio-val" id="ms-headshots">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">HS Rate</span>
+                <strong class="ratio-val" id="ms-hsrate">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Damage</span>
+                <strong class="ratio-val" id="ms-damage">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Longest Kill</span>
+                <strong class="ratio-val" id="ms-longest">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Walk Speed</span>
+                <strong class="ratio-val" id="ms-speed">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Heals</span>
+                <strong class="ratio-val" id="ms-heals">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Weapons</span>
+                <strong class="ratio-val" id="ms-weapons">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Duration</span>
+                <strong class="ratio-val" id="ms-duration">—</strong>
+              </div>
+              <div class="mystery-stat-tile">
+                <span class="ratio-lbl">Mode</span>
+                <strong class="ratio-val" id="ms-mode">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- RIGHT COLUMN: Blind Decision Card -> Instant Animated Reveal -->
+          <div class="challenge-decision-col">
+            <!-- BEFORE GUESS -->
+            <article class="surface-card challenge-decision-card" id="challenge-guess-card">
+              <div class="decision-head">
+                <span class="callout-eyebrow">Blind Telemetry Challenge</span>
+                <h2 class="decision-title">What's your call?</h2>
+                <p class="decision-copy">
+                  Real anonymized PUBG player drawn from the 500k dataset. Verdict and physical rule flags remain hidden until you commit.
+                </p>
+              </div>
+
+              <div class="guess-btn-group">
+                <button type="button" class="guess-btn legit" id="btn-guess-legit">
+                  <span class="guess-btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+                      <path d="M10 2.25L16.5 5V10.1C16.5 14.1 13.7 17.3 10 18.5C6.3 17.3 3.5 14.1 3.5 10.1V5L10 2.25Z" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M7.2 10.2L9.2 12.2L13.1 8.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span class="guess-btn-body">
+                    <strong class="guess-btn-title">Legitimate Player (0)</strong>
+                    <span class="guess-btn-sub">High-skill pro or standard clean match</span>
+                  </span>
+                </button>
+
+                <button type="button" class="guess-btn cheater" id="btn-guess-cheater">
+                  <span class="guess-btn-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+                      <circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M10 6.2V10.6M10 13.4H10.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span class="guess-btn-body">
+                    <strong class="guess-btn-title">Flag as Cheater (1)</strong>
+                    <span class="guess-btn-sub">Aimbot, speedhack, or physical rule anomaly</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="decision-footer">
+                <span class="decision-hint">50/50 split · includes tricky 8+ kill clean pros</span>
+                <button type="button" class="btn-link-subtle" id="btn-mystery-load-scanner-pre">
+                  Load into Live Scanner →
+                </button>
+              </div>
+            </article>
+
+            <!-- AFTER GUESS (Instant Animated Reveal) -->
+            <article class="surface-card challenge-reveal-card hidden" id="challenge-reveal-card" aria-live="polite">
+              <div class="reveal-banner win" id="reveal-banner">
+                <div class="reveal-banner-head">
+                  <strong class="reveal-banner-title" id="reveal-banner-title">YOU NAILED IT!</strong>
+                  <span class="reveal-banner-badge" id="reveal-banner-badge">ROUND WON</span>
+                </div>
+                <p class="reveal-banner-sub" id="reveal-banner-sub"></p>
+              </div>
+
+              <div class="reveal-compare-grid">
+                <div class="reveal-tile">
+                  <span class="reveal-tile-lbl">Your Guess</span>
+                  <strong class="reveal-tile-val" id="rev-user-call">—</strong>
+                  <span class="reveal-tile-meta" id="rev-user-meta">—</span>
+                </div>
+                <div class="reveal-tile">
+                  <span class="reveal-tile-lbl">ML Model Verdict</span>
+                  <strong class="reveal-tile-val" id="rev-model-call">—</strong>
+                  <span class="reveal-tile-meta" id="rev-model-prob">—</span>
+                </div>
+                <div class="reveal-tile truth-tile">
+                  <span class="reveal-tile-lbl">Ground-Truth Rule Label</span>
+                  <strong class="reveal-tile-val" id="rev-truth-call">—</strong>
+                  <div class="truth-rules-chips" id="rev-truth-rules"></div>
+                </div>
+              </div>
+
+              <div class="reveal-shap-section">
+                <div class="card-header">
+                  <h3 class="card-title">Top 5 TreeSHAP Model Drivers</h3>
+                  <div class="inline-legend">
+                    <span class="legend-item risk">+ Risk</span>
+                    <span class="legend-item safe">− Safe</span>
+                  </div>
+                </div>
+                <div class="shap-list challenge-shap-list" id="challenge-shap-list"></div>
+              </div>
+
+              <div class="reveal-cta-row">
+                <button type="button" class="btn-primary" id="btn-mystery-next">
+                  Next Mystery Player →
+                </button>
+                <button type="button" class="btn-secondary" id="btn-mystery-load-scanner-post">
+                  Load into Live Scanner
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         COMPACT SINGLE-LINE FOOTER
+         ================================================================= -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="status-left">
+        Match-Grouped 80/20 Split (0 Shared Matches) · 8 Models · <span id="footer-test-rows">100,000</span> Reserved Test Rows
+      </div>
+      <span class="triage-pill">RULE-BASED ANOMALY TRIAGE</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js?v=3" defer></script>
+</body>
+</html>
