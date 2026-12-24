@@ -1,0 +1,814 @@
+{
+  "cv_config": {
+    "cv_splitter": "StratifiedGroupKFold",
+    "group_column": "matchId",
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state": 42,
+    "scoring": "f1",
+    "n_jobs": -1
+  },
+  "models": {
+    "DecisionTree (Entropy)": {
+      "base_model": "DecisionTree (Entropy)",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__max_depth": [
+          8,
+          14,
+          20
+        ],
+        "clf__min_samples_leaf": [
+          1,
+          5
+        ]
+      },
+      "best_params": {
+        "clf__max_depth": 20,
+        "clf__min_samples_leaf": 1
+      },
+      "best_cv_f1": 0.970301,
+      "refit_time_sec": 7.09,
+      "total_search_time_sec": 35.43,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__max_depth": 20,
+            "clf__min_samples_leaf": 1
+          },
+          "mean_test_f1": 0.970301,
+          "std_test_f1": 0.007092,
+          "mean_fit_time_sec": 20.188
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__max_depth": 14,
+            "clf__min_samples_leaf": 1
+          },
+          "mean_test_f1": 0.969113,
+          "std_test_f1": 0.008768,
+          "mean_fit_time_sec": 19.959
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__max_depth": 14,
+            "clf__min_samples_leaf": 5
+          },
+          "mean_test_f1": 0.952128,
+          "std_test_f1": 0.0118,
+          "mean_fit_time_sec": 20.27
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__max_depth": 20,
+            "clf__min_samples_leaf": 5
+          },
+          "mean_test_f1": 0.952128,
+          "std_test_f1": 0.0118,
+          "mean_fit_time_sec": 20.239
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__max_depth": 8,
+            "clf__min_samples_leaf": 1
+          },
+          "mean_test_f1": 0.807597,
+          "std_test_f1": 0.111405,
+          "mean_fit_time_sec": 19.188
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__max_depth": 8,
+            "clf__min_samples_leaf": 5
+          },
+          "mean_test_f1": 0.802913,
+          "std_test_f1": 0.108244,
+          "mean_fit_time_sec": 18.843
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99988,
+        "precision": 0.983051,
+        "recall": 0.976431,
+        "f1": 0.97973,
+        "roc_auc": 0.98819,
+        "pr_auc": 0.959951,
+        "tp": 290,
+        "fp": 5,
+        "tn": 99698,
+        "fn": 7,
+        "fpr": 5.015e-05
+      }
+    },
+    "DecisionTree (CART / Gini)": {
+      "base_model": "DecisionTree (CART / Gini)",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__ccp_alpha": [
+          0.0,
+          0.0001,
+          0.001
+        ],
+        "clf__max_depth": [
+          12,
+          20
+        ]
+      },
+      "best_params": {
+        "clf__ccp_alpha": 0.0,
+        "clf__max_depth": 20
+      },
+      "best_cv_f1": 0.967101,
+      "refit_time_sec": 9.386,
+      "total_search_time_sec": 38.776,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__ccp_alpha": 0.0,
+            "clf__max_depth": 20
+          },
+          "mean_test_f1": 0.967101,
+          "std_test_f1": 0.011769,
+          "mean_fit_time_sec": 23.265
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__ccp_alpha": 0.0,
+            "clf__max_depth": 12
+          },
+          "mean_test_f1": 0.955443,
+          "std_test_f1": 0.018332,
+          "mean_fit_time_sec": 18.977
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__ccp_alpha": 0.0001,
+            "clf__max_depth": 12
+          },
+          "mean_test_f1": 0.929193,
+          "std_test_f1": 0.021507,
+          "mean_fit_time_sec": 22.86
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__ccp_alpha": 0.0001,
+            "clf__max_depth": 20
+          },
+          "mean_test_f1": 0.929193,
+          "std_test_f1": 0.021507,
+          "mean_fit_time_sec": 23.295
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__ccp_alpha": 0.001,
+            "clf__max_depth": 12
+          },
+          "mean_test_f1": 0.738942,
+          "std_test_f1": 0.028764,
+          "mean_fit_time_sec": 22.971
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__ccp_alpha": 0.001,
+            "clf__max_depth": 20
+          },
+          "mean_test_f1": 0.738942,
+          "std_test_f1": 0.028764,
+          "mean_fit_time_sec": 23.205
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99986,
+        "precision": 0.973244,
+        "recall": 0.979798,
+        "f1": 0.97651,
+        "roc_auc": 0.989859,
+        "pr_auc": 0.953643,
+        "tp": 291,
+        "fp": 8,
+        "tn": 99695,
+        "fn": 6,
+        "fpr": 8.024e-05
+      }
+    },
+    "RandomForestClassifier": {
+      "base_model": "RandomForestClassifier",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__n_estimators": [
+          100,
+          200
+        ],
+        "clf__max_depth": [
+          12,
+          20
+        ]
+      },
+      "best_params": {
+        "clf__max_depth": 20,
+        "clf__n_estimators": 200
+      },
+      "best_cv_f1": 0.926338,
+      "refit_time_sec": 83.849,
+      "total_search_time_sec": 196.08,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__max_depth": 20,
+            "clf__n_estimators": 200
+          },
+          "mean_test_f1": 0.926338,
+          "std_test_f1": 0.0092,
+          "mean_fit_time_sec": 106.314
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__max_depth": 20,
+            "clf__n_estimators": 100
+          },
+          "mean_test_f1": 0.924584,
+          "std_test_f1": 0.009807,
+          "mean_fit_time_sec": 68.513
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__max_depth": 12,
+            "clf__n_estimators": 200
+          },
+          "mean_test_f1": 0.913836,
+          "std_test_f1": 0.007973,
+          "mean_fit_time_sec": 103.635
+        },
+        {
+          "rank": 4,
+          "params": {
+            "clf__max_depth": 12,
+            "clf__n_estimators": 100
+          },
+          "mean_test_f1": 0.913659,
+          "std_test_f1": 0.008489,
+          "mean_fit_time_sec": 67.305
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99968,
+        "precision": 0.968198,
+        "recall": 0.922559,
+        "f1": 0.944828,
+        "roc_auc": 0.999981,
+        "pr_auc": 0.994052,
+        "tp": 274,
+        "fp": 9,
+        "tn": 99694,
+        "fn": 23,
+        "fpr": 9.027e-05
+      }
+    },
+    "LogisticRegression": {
+      "base_model": "LogisticRegression",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__C": [
+          0.1,
+          1.0,
+          10.0
+        ]
+      },
+      "best_params": {
+        "clf__C": 0.1
+      },
+      "best_cv_f1": 0.476385,
+      "refit_time_sec": 3.711,
+      "total_search_time_sec": 19.097,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__C": 0.1
+          },
+          "mean_test_f1": 0.476385,
+          "std_test_f1": 0.001823,
+          "mean_fit_time_sec": 11.276
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__C": 1.0
+          },
+          "mean_test_f1": 0.460185,
+          "std_test_f1": 0.000903,
+          "mean_fit_time_sec": 11.77
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__C": 10.0
+          },
+          "mean_test_f1": 0.45588,
+          "std_test_f1": 0.002206,
+          "mean_fit_time_sec": 12.107
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99381,
+        "precision": 0.310142,
+        "recall": 0.885522,
+        "f1": 0.459389,
+        "roc_auc": 0.996485,
+        "pr_auc": 0.707655,
+        "tp": 263,
+        "fp": 585,
+        "tn": 99118,
+        "fn": 34,
+        "fpr": 0.00586743
+      }
+    },
+    "GaussianNB": {
+      "base_model": "GaussianNB",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__var_smoothing": [
+          1.0,
+          0.1,
+          0.01,
+          0.001,
+          0.0001,
+          1e-05,
+          1e-06,
+          1e-07,
+          1e-08,
+          1e-09
+        ]
+      },
+      "best_params": {
+        "clf__var_smoothing": 1.0
+      },
+      "best_cv_f1": 0.16202,
+      "refit_time_sec": 1.582,
+      "total_search_time_sec": 22.266,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__var_smoothing": 1.0
+          },
+          "mean_test_f1": 0.16202,
+          "std_test_f1": 0.004862,
+          "mean_fit_time_sec": 9.705
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__var_smoothing": 0.1
+          },
+          "mean_test_f1": 0.078099,
+          "std_test_f1": 0.002873,
+          "mean_fit_time_sec": 10.016
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__var_smoothing": 0.01
+          },
+          "mean_test_f1": 0.070987,
+          "std_test_f1": 0.002368,
+          "mean_fit_time_sec": 9.911
+        },
+        {
+          "rank": 4,
+          "params": {
+            "clf__var_smoothing": 0.001
+          },
+          "mean_test_f1": 0.070367,
+          "std_test_f1": 0.002345,
+          "mean_fit_time_sec": 10.061
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__var_smoothing": 0.0001
+          },
+          "mean_test_f1": 0.070302,
+          "std_test_f1": 0.002344,
+          "mean_fit_time_sec": 10.287
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__var_smoothing": 1e-05
+          },
+          "mean_test_f1": 0.070297,
+          "std_test_f1": 0.002338,
+          "mean_fit_time_sec": 10.54
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__var_smoothing": 1e-06
+          },
+          "mean_test_f1": 0.070297,
+          "std_test_f1": 0.002338,
+          "mean_fit_time_sec": 8.87
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__var_smoothing": 1e-07
+          },
+          "mean_test_f1": 0.070297,
+          "std_test_f1": 0.002338,
+          "mean_fit_time_sec": 5.657
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__var_smoothing": 1e-08
+          },
+          "mean_test_f1": 0.070297,
+          "std_test_f1": 0.002338,
+          "mean_fit_time_sec": 5.439
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__var_smoothing": 1e-09
+          },
+          "mean_test_f1": 0.070297,
+          "std_test_f1": 0.002338,
+          "mean_fit_time_sec": 5.433
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.97307,
+        "precision": 0.086611,
+        "recall": 0.845118,
+        "f1": 0.157121,
+        "roc_auc": 0.920732,
+        "pr_auc": 0.199431,
+        "tp": 251,
+        "fp": 2647,
+        "tn": 97056,
+        "fn": 46,
+        "fpr": 0.02654885
+      }
+    },
+    "BernoulliNB": {
+      "base_model": "BernoulliNB",
+      "category": "studied",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__alpha": [
+          0.01,
+          0.1,
+          1.0,
+          10.0
+        ]
+      },
+      "best_params": {
+        "clf__alpha": 10.0
+      },
+      "best_cv_f1": 0.014983,
+      "refit_time_sec": 1.672,
+      "total_search_time_sec": 10.86,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__alpha": 10.0
+          },
+          "mean_test_f1": 0.014983,
+          "std_test_f1": 0.00081,
+          "mean_fit_time_sec": 5.351
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__alpha": 1.0
+          },
+          "mean_test_f1": 0.014949,
+          "std_test_f1": 0.000889,
+          "mean_fit_time_sec": 5.401
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__alpha": 0.1
+          },
+          "mean_test_f1": 0.014948,
+          "std_test_f1": 0.000888,
+          "mean_fit_time_sec": 5.288
+        },
+        {
+          "rank": 4,
+          "params": {
+            "clf__alpha": 0.01
+          },
+          "mean_test_f1": 0.014948,
+          "std_test_f1": 0.000888,
+          "mean_fit_time_sec": 5.304
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.80783,
+        "precision": 0.007343,
+        "recall": 0.474747,
+        "f1": 0.014462,
+        "roc_auc": 0.776491,
+        "pr_auc": 0.009342,
+        "tp": 141,
+        "fp": 19061,
+        "tn": 80642,
+        "fn": 156,
+        "fpr": 0.1911778
+      }
+    },
+    "XGBClassifier": {
+      "base_model": "XGBClassifier",
+      "category": "bonus",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__n_estimators": [
+          150,
+          300
+        ],
+        "clf__max_depth": [
+          6,
+          10
+        ],
+        "clf__learning_rate": [
+          0.05,
+          0.1
+        ]
+      },
+      "best_params": {
+        "clf__learning_rate": 0.1,
+        "clf__max_depth": 6,
+        "clf__n_estimators": 300
+      },
+      "best_cv_f1": 0.945635,
+      "refit_time_sec": 10.519,
+      "total_search_time_sec": 55.799,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__max_depth": 6,
+            "clf__n_estimators": 300
+          },
+          "mean_test_f1": 0.945635,
+          "std_test_f1": 0.012836,
+          "mean_fit_time_sec": 32.562
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__max_depth": 10,
+            "clf__n_estimators": 300
+          },
+          "mean_test_f1": 0.9398,
+          "std_test_f1": 0.009068,
+          "mean_fit_time_sec": 17.111
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__max_depth": 10,
+            "clf__n_estimators": 300
+          },
+          "mean_test_f1": 0.938589,
+          "std_test_f1": 0.010579,
+          "mean_fit_time_sec": 35.532
+        },
+        {
+          "rank": 4,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__max_depth": 10,
+            "clf__n_estimators": 150
+          },
+          "mean_test_f1": 0.937874,
+          "std_test_f1": 0.009028,
+          "mean_fit_time_sec": 19.638
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__max_depth": 10,
+            "clf__n_estimators": 150
+          },
+          "mean_test_f1": 0.930844,
+          "std_test_f1": 0.01275,
+          "mean_fit_time_sec": 24.384
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__max_depth": 6,
+            "clf__n_estimators": 300
+          },
+          "mean_test_f1": 0.922374,
+          "std_test_f1": 0.002506,
+          "mean_fit_time_sec": 35.604
+        },
+        {
+          "rank": 7,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__max_depth": 6,
+            "clf__n_estimators": 150
+          },
+          "mean_test_f1": 0.920154,
+          "std_test_f1": 0.006165,
+          "mean_fit_time_sec": 25.494
+        },
+        {
+          "rank": 8,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__max_depth": 6,
+            "clf__n_estimators": 150
+          },
+          "mean_test_f1": 0.80321,
+          "std_test_f1": 0.019867,
+          "mean_fit_time_sec": 24.768
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99966,
+        "precision": 0.955017,
+        "recall": 0.929293,
+        "f1": 0.94198,
+        "roc_auc": 0.999591,
+        "pr_auc": 0.97514,
+        "tp": 276,
+        "fp": 13,
+        "tn": 99690,
+        "fn": 21,
+        "fpr": 0.00013039
+      }
+    },
+    "LGBMClassifier": {
+      "base_model": "LGBMClassifier",
+      "category": "bonus",
+      "train_rows": 400000,
+      "param_grid": {
+        "clf__n_estimators": [
+          150,
+          300
+        ],
+        "clf__learning_rate": [
+          0.05,
+          0.1
+        ],
+        "clf__num_leaves": [
+          31,
+          63
+        ]
+      },
+      "best_params": {
+        "clf__learning_rate": 0.1,
+        "clf__n_estimators": 300,
+        "clf__num_leaves": 31
+      },
+      "best_cv_f1": 0.950455,
+      "refit_time_sec": 10.576,
+      "total_search_time_sec": 52.711,
+      "cv_results_summary": [
+        {
+          "rank": 1,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__n_estimators": 300,
+            "clf__num_leaves": 31
+          },
+          "mean_test_f1": 0.950455,
+          "std_test_f1": 0.012058,
+          "mean_fit_time_sec": 24.776
+        },
+        {
+          "rank": 2,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__n_estimators": 300,
+            "clf__num_leaves": 63
+          },
+          "mean_test_f1": 0.946705,
+          "std_test_f1": 0.011544,
+          "mean_fit_time_sec": 29.852
+        },
+        {
+          "rank": 3,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__n_estimators": 300,
+            "clf__num_leaves": 31
+          },
+          "mean_test_f1": 0.946091,
+          "std_test_f1": 0.007534,
+          "mean_fit_time_sec": 26.64
+        },
+        {
+          "rank": 4,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__n_estimators": 150,
+            "clf__num_leaves": 31
+          },
+          "mean_test_f1": 0.94607,
+          "std_test_f1": 0.00475,
+          "mean_fit_time_sec": 20.634
+        },
+        {
+          "rank": 5,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__n_estimators": 300,
+            "clf__num_leaves": 63
+          },
+          "mean_test_f1": 0.946003,
+          "std_test_f1": 0.015529,
+          "mean_fit_time_sec": 15.494
+        },
+        {
+          "rank": 6,
+          "params": {
+            "clf__learning_rate": 0.1,
+            "clf__n_estimators": 150,
+            "clf__num_leaves": 63
+          },
+          "mean_test_f1": 0.945771,
+          "std_test_f1": 0.012964,
+          "mean_fit_time_sec": 20.5
+        },
+        {
+          "rank": 7,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__n_estimators": 150,
+            "clf__num_leaves": 63
+          },
+          "mean_test_f1": 0.93629,
+          "std_test_f1": 0.009778,
+          "mean_fit_time_sec": 21.316
+        },
+        {
+          "rank": 8,
+          "params": {
+            "clf__learning_rate": 0.05,
+            "clf__n_estimators": 150,
+            "clf__num_leaves": 31
+          },
+          "mean_test_f1": 0.920725,
+          "std_test_f1": 0.009434,
+          "mean_fit_time_sec": 17.875
+        }
+      ],
+      "test_metrics_default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.99965,
+        "precision": 0.954861,
+        "recall": 0.925926,
+        "f1": 0.940171,
+        "roc_auc": 0.999111,
+        "pr_auc": 0.978459,
+        "tp": 275,
+        "fp": 13,
+        "tn": 99690,
+        "fn": 22,
+        "fpr": 0.00013039
+      }
+    }
+  }
+}
