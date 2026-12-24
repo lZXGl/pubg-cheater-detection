@@ -1,0 +1,279 @@
+{
+  "purpose": "Anti-leakage ablation proving cheaters exhibit detectable indirect behavioral signals even when every raw and derived feature directly thresholded by CHEATER_RULES is removed.",
+  "primary_behavioral_model": "XGBClassifier (Behavioral Ablation)",
+  "behavioral_numeric_features": [
+    "assists",
+    "DBNOs",
+    "killPlace",
+    "killPoints",
+    "killStreaks",
+    "maxPlace",
+    "numGroups",
+    "rankPoints",
+    "revives",
+    "teamKills",
+    "vehicleDestroys",
+    "winPoints",
+    "winPlacePerc"
+  ],
+  "categorical_features": [
+    "matchTypeGroup"
+  ],
+  "excluded_rule_features": [
+    "boosts",
+    "damageDealt",
+    "headshotKills",
+    "heals",
+    "kills",
+    "longestKill",
+    "matchDuration",
+    "rideDistance",
+    "roadKills",
+    "swimDistance",
+    "walkDistance",
+    "weaponsAcquired",
+    "totalDistance",
+    "headshotRate",
+    "killsPerMin",
+    "walkSpeed",
+    "damagePerKill",
+    "itemsUsed",
+    "distancePerKill",
+    "killPlaceToKills",
+    "killsVsMatchMean",
+    "damageVsMatchMean",
+    "headshotKillsVsMatchMean",
+    "walkDistanceVsMatchMean"
+  ],
+  "split_sizes": {
+    "train_rows": 400000,
+    "test_rows": 100000,
+    "test_cheaters": 297
+  },
+  "models": {
+    "XGBClassifier (Behavioral Ablation)": {
+      "train_time_sec": 2.333,
+      "test_metrics_default_threshold": {
+        "threshold": 0.5,
+        "accuracy": 0.85856,
+        "precision": 0.013492,
+        "recall": 0.646465,
+        "f1": 0.026432,
+        "roc_auc": 0.878409,
+        "pr_auc": 0.127833,
+        "tp": 192,
+        "fp": 14039,
+        "tn": 85664,
+        "fn": 105,
+        "fpr": 0.1408082
+      },
+      "oof_f1_optimal_threshold": 0.94,
+      "oof_threshold_criterion": "Highest OOF F1 across threshold sweep [0.05, 0.98] (tie-breaking closest to 0.50)",
+      "test_metrics_oof_optimal_threshold": {
+        "threshold": 0.94,
+        "accuracy": 0.99533,
+        "precision": 0.206897,
+        "recall": 0.20202,
+        "f1": 0.204429,
+        "roc_auc": 0.878409,
+        "pr_auc": 0.127833,
+        "tp": 60,
+        "fp": 230,
+        "tn": 99473,
+        "fn": 237,
+        "fpr": 0.00230685
+      },
+      "top_10_feature_importances": [
+        {
+          "rank": 1,
+          "feature": "matchTypeGroup_solo",
+          "importance_raw": 0.565001,
+          "importance_normalized": 0.565001,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 2,
+          "feature": "killPlace",
+          "importance_raw": 0.119811,
+          "importance_normalized": 0.119811,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 3,
+          "feature": "winPlacePerc",
+          "importance_raw": 0.050931,
+          "importance_normalized": 0.050931,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 4,
+          "feature": "DBNOs",
+          "importance_raw": 0.027655,
+          "importance_normalized": 0.027655,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 5,
+          "feature": "teamKills",
+          "importance_raw": 0.027315,
+          "importance_normalized": 0.027315,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 6,
+          "feature": "matchTypeGroup_duo",
+          "importance_raw": 0.026097,
+          "importance_normalized": 0.026097,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 7,
+          "feature": "killStreaks",
+          "importance_raw": 0.025632,
+          "importance_normalized": 0.025632,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 8,
+          "feature": "matchTypeGroup_squad",
+          "importance_raw": 0.024611,
+          "importance_normalized": 0.024611,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 9,
+          "feature": "revives",
+          "importance_raw": 0.023019,
+          "importance_normalized": 0.023019,
+          "type": "feature_importances"
+        },
+        {
+          "rank": 10,
+          "feature": "numGroups",
+          "importance_raw": 0.019157,
+          "importance_normalized": 0.019157,
+          "type": "feature_importances"
+        }
+      ]
+    },
+    "LogisticRegression (Behavioral Ablation)": {
+      "train_time_sec": 1.18,
+      "test_metrics_default_threshold": {
+        "threshold": 0.5,
+        "accuracy": 0.71474,
+        "precision": 0.007296,
+        "recall": 0.703704,
+        "f1": 0.014442,
+        "roc_auc": 0.800759,
+        "pr_auc": 0.034244,
+        "tp": 209,
+        "fp": 28438,
+        "tn": 71265,
+        "fn": 88,
+        "fpr": 0.28522712
+      },
+      "oof_f1_optimal_threshold": 0.93,
+      "oof_threshold_criterion": "Highest OOF F1 across threshold sweep [0.05, 0.98] (tie-breaking closest to 0.50)",
+      "test_metrics_oof_optimal_threshold": {
+        "threshold": 0.93,
+        "accuracy": 0.99513,
+        "precision": 0.107438,
+        "recall": 0.087542,
+        "f1": 0.096475,
+        "roc_auc": 0.800759,
+        "pr_auc": 0.034244,
+        "tp": 26,
+        "fp": 216,
+        "tn": 99487,
+        "fn": 271,
+        "fpr": 0.00216643
+      },
+      "top_10_feature_importances": [
+        {
+          "rank": 1,
+          "feature": "rankPoints",
+          "importance_raw": 1.424413,
+          "importance_normalized": 0.177386,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 2,
+          "feature": "matchTypeGroup_solo",
+          "importance_raw": 1.301881,
+          "importance_normalized": 0.162127,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 3,
+          "feature": "winPoints",
+          "importance_raw": 1.267962,
+          "importance_normalized": 0.157903,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 4,
+          "feature": "matchTypeGroup_squad",
+          "importance_raw": 0.81396,
+          "importance_normalized": 0.101365,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 5,
+          "feature": "matchTypeGroup_duo",
+          "importance_raw": 0.780662,
+          "importance_normalized": 0.097218,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 6,
+          "feature": "killPlace",
+          "importance_raw": 0.530125,
+          "importance_normalized": 0.066018,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 7,
+          "feature": "winPlacePerc",
+          "importance_raw": 0.475108,
+          "importance_normalized": 0.059167,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 8,
+          "feature": "numGroups",
+          "importance_raw": 0.430111,
+          "importance_normalized": 0.053563,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 9,
+          "feature": "maxPlace",
+          "importance_raw": 0.274545,
+          "importance_normalized": 0.03419,
+          "type": "abs_coefficient"
+        },
+        {
+          "rank": 10,
+          "feature": "killPoints",
+          "importance_raw": 0.159861,
+          "importance_normalized": 0.019908,
+          "type": "abs_coefficient"
+        }
+      ]
+    }
+  },
+  "full_vs_behavioral_comparison": {
+    "full_winner_model": "DecisionTree (Entropy)",
+    "behavioral_primary_model": "XGBClassifier (Behavioral Ablation)",
+    "full_winner_default_roc_auc": 0.98819,
+    "full_winner_default_pr_auc": 0.959951,
+    "full_winner_default_f1": 0.97973,
+    "full_winner_tuned_f1": 0.97973,
+    "behavioral_xgb_roc_auc": 0.878409,
+    "behavioral_xgb_pr_auc": 0.127833,
+    "behavioral_xgb_f1_default_0_50": 0.026432,
+    "behavioral_xgb_f1_oof_optimal": 0.204429,
+    "roc_auc_drop": 0.109781,
+    "pr_auc_drop": 0.832118
+  }
+}
